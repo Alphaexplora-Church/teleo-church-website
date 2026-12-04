@@ -35,7 +35,13 @@ export function AdminHeaderMobileView({
       mainViewport.style.overflow = "hidden";
     }
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+
     return () => {
+      document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = originalOverflow;
       if (mainViewport) {
         mainViewport.style.overflow = originalMainOverflow;
@@ -43,8 +49,9 @@ export function AdminHeaderMobileView({
     };
   }, [isMenuOpen]);
 
+  // z-40 matches the desktop sidebar: above page content, below every modal (z-50+).
   return (
-    <header className="sticky top-0 z-[80] flex w-full flex-col border-b border-midnight-teal/10 bg-white lg:hidden">
+    <header className="sticky top-0 z-40 flex w-full flex-col border-b border-midnight-teal/10 bg-white lg:hidden">
       {/* Top Mobile Bar: Church Name + Burger Button */}
       <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6">
         {/* Church Name */}
@@ -60,10 +67,11 @@ export function AdminHeaderMobileView({
           onClick={() => setIsMenuOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
           aria-expanded={isMenuOpen}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-midnight-teal/20 bg-white/70 p-1.5 text-primary shadow-2xs backdrop-blur-sm transition-all duration-200 hover:border-midnight-teal/35 hover:bg-white hover:shadow-xs active:scale-95 cursor-pointer focus:outline-none"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-midnight-teal/20 bg-white/70 p-1.5 text-primary shadow-2xs backdrop-blur-sm transition duration-200 hover:border-midnight-teal/35 hover:bg-white hover:shadow-xs active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
         >
           <Menu
-            className={`h-6 w-6 stroke-[2.3] transition-transform duration-300 ease-in-out ${
+            aria-hidden="true"
+            className={`h-6 w-6 stroke-[2.3] transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
               isMenuOpen ? "rotate-90" : "rotate-0"
             }`}
           />

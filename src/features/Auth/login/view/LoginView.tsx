@@ -12,7 +12,7 @@ export default function LoginView() {
   };
 
   return (
-    <div className="min-h-screen bg-midnight-teal flex flex-col items-center justify-center p-6 relative overflow-hidden">
+    <div className="min-h-dvh bg-midnight-teal flex flex-col items-center justify-center p-6 relative overflow-hidden">
       {/* Background Decor */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-deep-teal/20 blur-[120px]" />

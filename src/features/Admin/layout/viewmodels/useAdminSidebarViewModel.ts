@@ -14,6 +14,26 @@ export type {
   AdminSidebarViewModel,
 } from "../models/types/adminLayoutView.types";
 
+// Only a UI preference is stored here, never anything user-identifying.
+const SIDEBAR_COLLAPSED_KEY = "teleo.admin.sidebarCollapsed";
+
+// Storage can throw (private mode, blocked cookies); fall back to expanded.
+function readCollapsedPreference(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeCollapsedPreference(isCollapsed: boolean): void {
+  try {
+    window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, isCollapsed ? "1" : "0");
+  } catch {
+    // Not persisting the preference is harmless.
+  }
+}
+
 /**
  * useAdminSidebarViewModel
  *
@@ -24,18 +44,13 @@ export type {
 export function useAdminSidebarViewModel(): AdminSidebarViewModel {
   const { features } = useAuth();
   const pendingApplicationsCount = usePendingApplicationsCount();
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(readCollapsedPreference);
 
   const toggleCollapse = useCallback(() => {
-    setIsCollapsed((prev) => !prev);
-  }, []);
-
-  const expand = useCallback(() => {
-    setIsCollapsed(false);
-  }, []);
-
-  const collapse = useCallback(() => {
-    setIsCollapsed(true);
+    setIsCollapsed((prev) => {
+      writeCollapsedPreference(!prev);
+      return !prev;
+    });
   }, []);
 
   /**
@@ -66,8 +81,6 @@ export function useAdminSidebarViewModel(): AdminSidebarViewModel {
     navLinks,
     isCollapsed,
     toggleCollapse,
-    expand,
-    collapse,
     pendingApplicationsCount,
   };
 }

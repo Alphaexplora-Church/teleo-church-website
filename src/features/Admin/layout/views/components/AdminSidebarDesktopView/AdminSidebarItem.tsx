@@ -6,7 +6,6 @@ import { isNavItemActive } from "../../../models/utils/adminLayout.utils";
 export function AdminSidebarItem({
   item,
   isCollapsed = false,
-  onExpand,
 }: AdminSidebarItemProps) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -20,11 +19,7 @@ export function AdminSidebarItem({
     item
   );
 
-  // Handler for menu clicks: if minimized, auto-expand sidebar as requested
   const handleItemClick = () => {
-    if (isCollapsed) {
-      onExpand?.();
-    }
     navigate(item.to);
   };
 
@@ -37,6 +32,8 @@ export function AdminSidebarItem({
           variant={isActive ? "primary" : "ghost"}
           size="sm"
           title={item.label}
+          aria-label={item.label}
+          aria-current={isActive ? "page" : undefined}
           onClick={handleItemClick}
           className={`h-11 w-11 p-0 rounded-xl justify-center transition-all duration-200 cursor-pointer ${
             isActive
