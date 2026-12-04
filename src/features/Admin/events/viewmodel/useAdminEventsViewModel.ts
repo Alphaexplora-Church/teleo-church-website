@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import type { EventRouteState } from './useAdminEventFormViewModel';
 import { isChurchEvent } from '../model/content.types';
 import type { Announcement, AdminContentStats, ChurchEvent, ContentItem } from '../model/content.types';
-import type { ContentSort, ContentStatusFilter, ContentTab, EventFormData } from '../model/adminEvents.types';
+import type { ContentSort, ContentStatusFilter, ContentTab } from '../model/adminEvents.types';
 import { AdminEventsService } from '../model/adminEvents.service';
+import { buildContentCsv, downloadCsv } from '../model/contentExport';
 
 export interface AdminEventsViewModel {
     activeTab: ContentTab;
@@ -20,26 +23,33 @@ export interface AdminEventsViewModel {
     sort: ContentSort;
     setSort: (value: ContentSort) => void;
     stats: Array<{ label: string; value: number; accent?: boolean }>;
-    showModal: boolean;
-    editTarget: ContentItem | null;
     deleteTarget: ContentItem | null;
     previewTarget: ContentItem | null;
     toast: { msg: string; type: 'success' | 'error' } | null;
-    openCreateModal: () => void;
-    openEditModal: (item: ContentItem) => void;
-    closeModal: () => void;
     openDeleteModal: (item: ContentItem) => void;
     closeDeleteModal: () => void;
     openPreviewModal: (item: ContentItem) => void;
     closePreviewModal: () => void;
-    handleSave: (data: EventFormData) => Promise<void>;
     handleDelete: () => Promise<void>;
     retry: () => void;
+    /** Downloads the list on screen (after search, filter and sort) as CSV. */
+    exportList: () => void;
+    /** Events and announcements have their own create / edit pages (wireframe). */
+    goToNewEvent: () => void;
+    goToEvent: (event: ChurchEvent) => void;
+    goToEditEvent: (event: ChurchEvent) => void;
+    goToNewAnnouncement: () => void;
+    goToEditAnnouncement: (announcement: Announcement) => void;
     page: number;
     nextPage: () => void;
     prevPage: () => void;
     hasMore: boolean;
 }
+
+/** The open tab lives in the URL (?tab=announcements) so links and Back keep it. */
+const TAB_PARAM = 'tab';
+const ANNOUNCEMENTS_TAB = 'announcements';
+export const announcementsListPath = `/admin/events?${TAB_PARAM}=${ANNOUNCEMENTS_TAB}`;
 
 // Events sort by their start; announcements have no dates, so by creation.
 const itemDateValue = (item: ContentItem, preferCreatedAt = false) => {
@@ -49,7 +59,11 @@ const itemDateValue = (item: ContentItem, preferCreatedAt = false) => {
 };
 
 export function useAdminEventsViewModel(): AdminEventsViewModel {
-    const [activeTab, setActiveTab] = useState<ContentTab>('event');
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const activeTab: ContentTab = searchParams.get(TAB_PARAM) === ANNOUNCEMENTS_TAB ? 'announcement' : 'event';
+
     const [events, setEvents] = useState<ChurchEvent[]>([]);
     const [eventsTotal, setEventsTotal] = useState(0);
     const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -59,14 +73,25 @@ export function useAdminEventsViewModel(): AdminEventsViewModel {
     const [error, setError] = useState<string | null>(null);
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<ContentStatusFilter>('all');
-    const [sort, setSort] = useState<ContentSort>('date-asc');
+    const [sort, setSort] = useState<ContentSort>(activeTab === 'event' ? 'date-asc' : 'newest');
     const [page, setPage] = useState(1);
-    const [showModal, setShowModal] = useState(false);
-    const [editTarget, setEditTarget] = useState<ContentItem | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<ContentItem | null>(null);
     const [previewTarget, setPreviewTarget] = useState<ContentItem | null>(null);
-    const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
+    const routeToast = (location.state as EventRouteState | null)?.toast ?? null;
+    // A message from the create / edit pages ("created", "archived"), shown once.
+    const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(routeToast);
     const limit = 10;
+
+    // Drop it from history so a refresh doesn't show it again (keeping ?tab).
+    useEffect(() => {
+        if (routeToast) navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
+    }, [routeToast, navigate, location.pathname, location.search]);
+
+    useEffect(() => {
+        if (!toast) return;
+        const timer = window.setTimeout(() => setToast(null), 3000);
+        return () => window.clearTimeout(timer);
+    }, [toast]);
 
     const loadAll = async (currentPage: number) => {
         setIsLoading(true);
@@ -93,17 +118,17 @@ export function useAdminEventsViewModel(): AdminEventsViewModel {
         void loadAll(page);
     }, [page]);
 
-    useEffect(() => {
+    const setActiveTab = (tab: ContentTab) => {
+        if (tab === activeTab) return;
+        setSearchParams(tab === 'announcement' ? { [TAB_PARAM]: ANNOUNCEMENTS_TAB } : {});
         setSearch('');
         setStatusFilter('all');
-        setSort(activeTab === 'event' ? 'date-asc' : 'newest');
+        setSort(tab === 'event' ? 'date-asc' : 'newest');
         setPage(1);
-    }, [activeTab]);
-
-    const showToast = (msg: string, type: 'success' | 'error' = 'success') => {
-        setToast({ msg, type });
-        window.setTimeout(() => setToast(null), 3000);
     };
+
+    // Hidden after 3 s by the effect above.
+    const showToast = (msg: string, type: 'success' | 'error' = 'success') => setToast({ msg, type });
 
     const query = search.trim().toLowerCase();
     const filterAndSort = <T extends ContentItem>(items: T[], matchesSearch: (item: T) => boolean) =>
@@ -139,24 +164,6 @@ export function useAdminEventsViewModel(): AdminEventsViewModel {
             { label: 'Total announcements', value: announcementsTotal },
         ];
 
-    const closeModal = () => { setShowModal(false); setEditTarget(null); };
-    const handleSave = async (data: EventFormData) => {
-        try {
-            if (editTarget) {
-                await AdminEventsService.updateEvent(editTarget.id, data, activeTab);
-                showToast(`“${data.title}” updated successfully.`);
-            } else {
-                await AdminEventsService.createEvent(data, activeTab);
-                showToast(`“${data.title}” created.`);
-            }
-            closeModal();
-            await loadAll(page);
-        } catch (saveError: unknown) {
-            const message = saveError instanceof Error ? saveError.message : 'Unknown error';
-            showToast(`Failed to save: ${message}`, 'error');
-        }
-    };
-
     const handleDelete = async () => {
         if (!deleteTarget) return;
         try {
@@ -170,21 +177,32 @@ export function useAdminEventsViewModel(): AdminEventsViewModel {
         }
     };
 
+    const exportList = () => {
+        const items: ContentItem[] = activeTab === 'event' ? filteredEvents : filteredAnnouncements;
+        if (items.length === 0) {
+            showToast('Nothing to export.', 'error');
+            return;
+        }
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadCsv(`${activeTab === 'event' ? 'events' : 'announcements'}-${stamp}.csv`, buildContentCsv(items, activeTab));
+    };
+
     return {
         activeTab, setActiveTab, events, announcements, filteredEvents, filteredAnnouncements,
         isLoading, error, search, setSearch, statusFilter, setStatusFilter,
-        sort, setSort, stats, showModal, editTarget, deleteTarget,
-        previewTarget, toast,
-        openCreateModal: () => { setEditTarget(null); setShowModal(true); },
-        openEditModal: item => { setEditTarget(item); setShowModal(true); },
-        closeModal,
+        sort, setSort, stats, deleteTarget, previewTarget, toast,
         openDeleteModal: setDeleteTarget,
         closeDeleteModal: () => setDeleteTarget(null),
         openPreviewModal: setPreviewTarget,
         closePreviewModal: () => setPreviewTarget(null),
-        handleSave,
         handleDelete,
         retry: () => { void loadAll(page); },
+        exportList,
+        goToNewEvent: () => navigate('/admin/events/new'),
+        goToEvent: event => navigate(`/admin/events/${event.id}`, { state: { event } satisfies EventRouteState }),
+        goToEditEvent: event => navigate(`/admin/events/${event.id}/edit`, { state: { event } satisfies EventRouteState }),
+        goToNewAnnouncement: () => navigate('/admin/events/announcements/new'),
+        goToEditAnnouncement: announcement => navigate(`/admin/events/announcements/${announcement.id}/edit`, { state: { announcement } }),
         page,
         nextPage: () => setPage(current => current + 1),
         prevPage: () => setPage(current => Math.max(1, current - 1)),
