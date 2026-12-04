@@ -54,7 +54,7 @@ export function DiscipleshipGroupCardList({
   onCardClick,
   renderCard,
   emptyMessage = "No active groups found.",
-  maxHeight = "max-h-[calc(100vh-390px)]",
+  maxHeight = "max-h-[calc(100dvh-390px)]",
   className = "",
 }: DiscipleshipGroupCardListProps) {
   const showingCount = groups.length;

@@ -21,14 +21,14 @@ export default function AdminDashboardView() {
                         <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center"><p className="text-sm font-semibold text-red-500">{vm.error}</p><button onClick={vm.retry} className="mt-3 text-xs font-bold text-midnight-teal underline">Retry</button></div>
                     ) : vm.data && (
                         <>
-                            <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Dashboard metrics">
+                            <section className="grid gap-4 sm:grid-cols-3" aria-label="Dashboard metrics">
                                 <KpiCard icon={<CalendarClock size={19} />} label="Upcoming this month" value={vm.data.kpis.upcomingMonth} />
                                 <KpiCard icon={<CalendarCheck size={19} />} label="Events this week" value={vm.data.kpis.thisWeek} accent />
                                 <KpiCard icon={<Megaphone size={19} />} label="Active announcements" value={vm.data.kpis.activeAnnouncements} />
                                 {/* <KpiCard icon={<UserPlus size={19} />} label="New registrations" value={vm.data.kpis.newRegistrations} accent /> */}
                             </section>
 
-                            <div className="grid gap-6 xl:grid-cols-[1.55fr_.75fr]">
+                            <div className="grid items-start gap-6 xl:grid-cols-2">
                                 <DashboardPanel>
                                     <PanelHeader title="Upcoming events" action="View all" onAction={vm.goToContent} />
                                     <div className="divide-y divide-midnight-teal/10">
@@ -60,9 +60,7 @@ export default function AdminDashboardView() {
                                         </div>
                                     </div>
                                 </DashboardPanel> */}
-                            </div>
 
-                            <div className="grid gap-6 xl:grid-cols-[1.35fr_.65fr]">
                                 {/* <DashboardPanel>
                                     <PanelHeader title="Recent registrations" action="View all" onAction={vm.goToRegistrations} />
                                     {vm.data.recentRegistrations.length ? <RegistrationTable rows={vm.data.recentRegistrations} /> : <EmptyPanel message="No registrations submitted yet." />}
@@ -128,7 +126,7 @@ function EmptyPanel({ message }: { message: string }) {
 }
 
 function DashboardSkeleton() {
-    return <div className="space-y-6"><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 4 }, (_, index) => <div key={index} className="h-36 animate-pulse rounded-2xl bg-white" />)}</div><div className="grid gap-6 xl:grid-cols-2"><div className="h-80 animate-pulse rounded-3xl bg-white" /><div className="h-80 animate-pulse rounded-3xl bg-white" /></div></div>;
+    return <div className="space-y-6"><div className="grid gap-4 sm:grid-cols-3">{Array.from({ length: 3 }, (_, index) => <div key={index} className="h-36 animate-pulse rounded-2xl bg-white" />)}</div><div className="grid gap-6 xl:grid-cols-2"><div className="h-80 animate-pulse rounded-3xl bg-white" /><div className="h-80 animate-pulse rounded-3xl bg-white" /></div></div>;
 }
 
 function formatDate(value: string) {
