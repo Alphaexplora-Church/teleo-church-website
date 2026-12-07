@@ -14,6 +14,12 @@ export interface EventFormData {
     end_date_date: string;
     end_date_time: string;
     image?: File | null;
+    /** Events only. A paid event needs a fee above 0 and payment instructions (backend rule). */
+    is_paid?: boolean;
+    fee_amount?: string;
+    payment_instructions?: string;
+    /** Blank means no limit. */
+    capacity_limit?: string;
 }
 
 export const EMPTY_FORM: EventFormData = {
@@ -25,4 +31,8 @@ export const EMPTY_FORM: EventFormData = {
     end_date_date: '',
     end_date_time: '',
     image: null,
+    is_paid: false,
+    fee_amount: '',
+    payment_instructions: '',
+    capacity_limit: '',
 };

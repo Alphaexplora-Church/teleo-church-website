@@ -37,6 +37,15 @@ const AdminDashboardView = safeLazy(
 const AdminEventsView = safeLazy(
   () => import("../features/Admin/events/view/AdminEventsView"),
 );
+const AdminEventFormView = safeLazy(
+  () => import("../features/Admin/events/view/AdminEventFormView"),
+);
+const AdminAnnouncementFormView = safeLazy(
+  () => import("../features/Admin/events/view/AdminAnnouncementFormView"),
+);
+const AdminEventDetailView = safeLazy(
+  () => import("../features/Admin/events/view/AdminEventDetailView"),
+);
 const ContentJourneyView = safeLazy(
   () => import("../features/Admin/content/views/ContentJourneyView"),
 );
@@ -88,7 +97,14 @@ export const adminRoutes: RouteObject[] = [
           },
           {
             element: <FeatureGuard requiredFeature="events_announcements" />,
-            children: [{ path: "events", element: <AdminEventsView /> }],
+            children: [
+              { path: "events", element: <AdminEventsView /> },
+              { path: "events/new", element: <AdminEventFormView /> },
+              { path: "events/announcements/new", element: <AdminAnnouncementFormView /> },
+              { path: "events/announcements/:announcementId/edit", element: <AdminAnnouncementFormView /> },
+              { path: "events/:eventId", element: <AdminEventDetailView /> },
+              { path: "events/:eventId/edit", element: <AdminEventFormView /> },
+            ],
           },
           {
             element: <FeatureGuard requiredFeature="content_management" />,
