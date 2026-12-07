@@ -50,7 +50,6 @@ export interface AdminSidebarDesktopViewProps {
   brand?: AdminBrand;
   items: readonly AdminNavItem[];
   isCollapsed?: boolean;
-  onExpand?: () => void;
   className?: string;
 }
 
@@ -60,7 +59,6 @@ export interface AdminSidebarDesktopViewProps {
 export interface AdminSidebarItemProps {
   item: AdminNavItem;
   isCollapsed?: boolean;
-  onExpand?: () => void;
 }
 
 /**
@@ -118,7 +116,5 @@ export interface AdminSidebarViewModel {
   navLinks: AdminNavItem[];
   isCollapsed: boolean;
   toggleCollapse: () => void;
-  expand: () => void;
-  collapse: () => void;
   pendingApplicationsCount: number;
 }

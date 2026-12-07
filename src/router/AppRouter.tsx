@@ -35,7 +35,7 @@ export default function AppRouter() {
       <ScrollToTop />
       <Suspense
         fallback={
-          <div className="grid min-h-screen place-items-center bg-[#002E38]">
+          <div className="grid min-h-dvh place-items-center bg-[#002E38]">
             <div className="h-10 w-10 animate-spin rounded-full border-2 border-white/20 border-t-[#EC662C]" />
           </div>
         }

@@ -5,19 +5,18 @@ export function AdminSidebarDesktopView({
   brand,
   items,
   isCollapsed = false,
-  onExpand,
   className = "",
 }: AdminSidebarDesktopViewProps) {
   return (
     <aside
-      className={`admin-nav relative z-40 hidden lg:flex shrink-0 flex-col border-r border-midnight-teal/10 bg-white/85 backdrop-blur-2xl transition-all duration-300 ease-in-out h-full ${
+      className={`admin-nav relative z-40 hidden lg:flex shrink-0 flex-col border-r border-midnight-teal/10 bg-white/85 backdrop-blur-2xl transition-[width,padding] duration-300 ease-in-out motion-reduce:transition-none h-full ${
         isCollapsed ? "w-20 px-2" : "w-64 px-4"
       } ${className}`.trim()}
     >
       {/* Brand Header */}
       {brand && (
         <div
-          className={`border-b border-midnight-teal/10 py-5 flex items-center transition-all duration-200 ${
+          className={`h-admin-header shrink-0 border-b border-midnight-teal/10 flex items-center ${
             isCollapsed ? "justify-center" : "gap-3 px-2"
           }`}
         >
@@ -41,7 +40,6 @@ export function AdminSidebarDesktopView({
             key={item.to}
             item={item}
             isCollapsed={isCollapsed}
-            onExpand={onExpand}
           />
         ))}
       </nav>

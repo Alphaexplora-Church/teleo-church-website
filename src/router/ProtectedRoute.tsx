@@ -22,7 +22,7 @@ export function ProtectedRoute({
     return (
       <div
         id="auth-loading-barrier"
-        className="grid min-h-screen place-items-center bg-[#002E38]"
+        className="grid min-h-dvh place-items-center bg-[#002E38]"
         role="status"
         aria-live="polite"
       >

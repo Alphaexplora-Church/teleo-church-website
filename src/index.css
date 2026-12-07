@@ -30,6 +30,9 @@
 
   --font-serif: "Vogun", serif;
   --font-sans: "Outfit", sans-serif;
+
+  /* Shared by the sidebar brand row and the top header so their borders line up. */
+  --spacing-admin-header: 4.5rem;
 }
 
 html {

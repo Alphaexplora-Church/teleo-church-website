@@ -13,9 +13,9 @@ export default function AdminLayoutView() {
 
   return (
     <div
-      className="relative flex h-screen w-screen overflow-hidden text-midnight-teal flex-col lg:flex-row"
+      className="relative flex h-dvh w-full overflow-hidden text-midnight-teal flex-col lg:flex-row"
       style={{
-        background: `linear-gradient(135deg, rgba(235, 242, 239, 0.88), rgba(247, 244, 236, 0.94)), url(${adminBg}) center / cover fixed no-repeat`,
+        background: `linear-gradient(135deg, rgba(235, 242, 239, 0.88), rgba(247, 244, 236, 0.94)), url(${adminBg}) center / cover no-repeat`,
       }}
     >
       {/* Background Decor Layer */}
@@ -42,7 +42,6 @@ export default function AdminLayoutView() {
         brand={ADMIN_BRAND}
         items={sidebarVm.navLinks}
         isCollapsed={sidebarVm.isCollapsed}
-        onExpand={sidebarVm.expand}
       />
 
       {/* Main Full-Width Column: Header + Viewport */}
@@ -58,11 +57,6 @@ export default function AdminLayoutView() {
 
         <main
           id="admin-main-viewport"
-          onClick={() => {
-            if (!sidebarVm.isCollapsed) {
-              sidebarVm.collapse();
-            }
-          }}
           className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 overscroll-contain p-4 sm:p-6 lg:p-8"
         >
           <div className="w-full">
