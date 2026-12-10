@@ -9,8 +9,7 @@ import { canCancel, canReview, rosterGroupOf } from '../model/eventRoster.types'
 import type { EventRegistration, RosterGroup } from '../model/eventRoster.types';
 import { useAdminEventDetailViewModel } from '../viewmodel/useAdminEventDetailViewModel';
 import type { RosterAction } from '../viewmodel/useAdminEventDetailViewModel';
-
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?q=80&w=800&auto=format&fit=crop';
+import { CoverImage } from './CoverImage';
 
 const GROUPS: Array<{ id: RosterGroup; label: string }> = [
     { id: 'all', label: 'All' },
@@ -100,7 +99,7 @@ function EventSummary({ vm }: { vm: DetailVm }) {
 
     return (
         <article className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-            <img src={event.media?.[0]?.url ?? FALLBACK_IMAGE} alt="" className="aspect-[16/10] w-full object-cover" onError={e => { e.currentTarget.src = FALLBACK_IMAGE; }} />
+            <CoverImage src={event.media?.[0]?.url} icon={CalendarDays} iconSize={56} className="aspect-[16/10] w-full" />
             <div className="space-y-4 p-5">
                 <div className="flex flex-wrap gap-1.5">
                     <Badge tone={event.status === 'active' ? 'green' : event.status === 'completed' ? 'blue' : 'gray'}>{event.status || 'active'}</Badge>
