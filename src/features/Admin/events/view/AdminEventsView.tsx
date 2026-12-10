@@ -5,12 +5,13 @@ import type { Announcement, ChurchEvent, FormattedDate } from '../model/content.
 import { useAdminEventsViewModel } from '../viewmodel/useAdminEventsViewModel';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import { ContentPreviewModal } from './ContentPreviewModal';
+import { CoverImage } from './CoverImage';
 
 // Same order as the view model's stats.
 const EVENT_STAT_ICONS = [CalendarClock, CalendarDays, CalendarCheck];
 const ANNOUNCEMENT_STAT_ICONS = [Megaphone, Send, Layers];
 
-const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?q=80&w=400&auto=format&fit=crop';
+const CARD_IMAGE_HOVER = 'transition-transform duration-500 group-hover:scale-105';
 const GRID_CLASS = 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 
 const formatTimestamp = (value?: string | null) => {
@@ -148,7 +149,7 @@ function EventGridCard({ event, onOpen, onPreview, onEdit, onArchive }: { event:
         <article className="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-md">
             <div className="relative h-36 bg-gray-100">
                 <button onClick={onOpen} className="block h-full w-full" aria-label={`Open ${event.title}`}>
-                    <img src={event.media?.[0]?.url ?? FALLBACK_IMAGE} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" onError={e => { e.currentTarget.src = FALLBACK_IMAGE; }} />
+                    <CoverImage src={event.media?.[0]?.url} icon={CalendarDays} isLazy className="h-full w-full" imageClassName={CARD_IMAGE_HOVER} />
                 </button>
                 <div className="pointer-events-none absolute left-3 top-3 flex gap-1.5">
                     <StatusBadge status={event.status} />
@@ -181,16 +182,12 @@ function EventGridCard({ event, onOpen, onPreview, onEdit, onArchive }: { event:
 function AnnouncementGridCard({ announcement, onPreview, onEdit, onArchive }: { announcement: Announcement; onPreview: () => void; onEdit: () => void; onArchive: () => void }) {
     const closed = isClosed(announcement.status);
     const published = formatTimestamp(announcement.created_at);
-    const image = announcement.media?.[0]?.url;
 
     return (
         <article className="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-md">
             <div className="relative h-36 bg-soft-linen/70">
                 <button onClick={onPreview} className="block h-full w-full" aria-label={`Preview ${announcement.title}`}>
-                    {image
-                        ? <img src={image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" onError={e => { e.currentTarget.src = FALLBACK_IMAGE; }} />
-                        // Many announcements have no image: a quiet placeholder instead of a stock photo.
-                        : <span className="grid h-full w-full place-items-center text-midnight-teal/25"><Megaphone size={40} aria-hidden="true" /></span>}
+                    <CoverImage src={announcement.media?.[0]?.url} icon={Megaphone} isLazy className="h-full w-full" imageClassName={CARD_IMAGE_HOVER} />
                 </button>
                 <div className="pointer-events-none absolute left-3 top-3">
                     <StatusBadge status={announcement.status} />
