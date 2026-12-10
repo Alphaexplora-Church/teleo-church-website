@@ -5,6 +5,7 @@ import type { Announcement, ChurchEvent, FormattedDate } from '../model/content.
 import { useAdminEventsViewModel } from '../viewmodel/useAdminEventsViewModel';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import { ContentPreviewModal } from './ContentPreviewModal';
+import { Toast } from '../../../../shared/components/Toast/Toast';
 
 // Same order as the view model's stats.
 const EVENT_STAT_ICONS = [CalendarClock, CalendarDays, CalendarCheck];
@@ -112,9 +113,7 @@ export default function AdminEventsView() {
                 </nav>
             )}
 
-            <div aria-live="polite">
-                {vm.toast && <div role="status" className={`fixed bottom-6 right-6 z-50 rounded-xl px-5 py-3 text-sm font-semibold shadow-xl ${vm.toast.type === 'success' ? 'bg-midnight-teal text-soft-linen' : 'bg-red-500 text-white'}`}>{vm.toast.msg}</div>}
-            </div>
+            <Toast toast={vm.toast} />
             <ContentPreviewModal item={vm.previewTarget} type={vm.activeTab} onClose={vm.closePreviewModal} />
             <ConfirmDeleteModal open={Boolean(vm.deleteTarget)} contentTitle={vm.deleteTarget?.title ?? ''} onCancel={vm.closeDeleteModal} onConfirm={vm.handleDelete} />
         </div>

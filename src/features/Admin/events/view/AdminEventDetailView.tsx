@@ -9,6 +9,7 @@ import { canCancel, canReview, rosterGroupOf } from '../model/eventRoster.types'
 import type { EventRegistration, RosterGroup } from '../model/eventRoster.types';
 import { useAdminEventDetailViewModel } from '../viewmodel/useAdminEventDetailViewModel';
 import type { RosterAction } from '../viewmodel/useAdminEventDetailViewModel';
+import { Toast } from '../../../../shared/components/Toast/Toast';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?q=80&w=800&auto=format&fit=crop';
 
@@ -82,7 +83,7 @@ export default function AdminEventDetailView() {
 
             {vm.action && <ActionModal action={vm.action} isActing={vm.isActing} error={vm.actionError} onCancel={vm.closeAction} onConfirm={reason => void vm.confirmAction(reason)} />}
             {vm.receiptPreview?.receiptUrl && <ReceiptModal registration={vm.receiptPreview} onClose={vm.closeReceipt} />}
-            {vm.toast && <div role="status" className={`fixed bottom-6 right-6 z-50 rounded-xl px-5 py-3 text-sm font-semibold shadow-xl ${vm.toast.type === 'success' ? 'bg-midnight-teal text-soft-linen' : 'bg-red-500 text-white'}`}>{vm.toast.msg}</div>}
+            <Toast toast={vm.toast} />
         </div>
     );
 }
