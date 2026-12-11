@@ -23,6 +23,8 @@ interface ApiJourneyRow {
   thumbnailUrl: string | null;
   categories: string[];
   totalPublishedParts: number;
+  /** Draft + published Parts; sent to Content Managers on list rows only. */
+  totalParts?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -65,6 +67,10 @@ const toJourney = (row: ApiJourneyRow): Journey => ({
   thumbnailUrl: row.thumbnailUrl ?? null,
   summary: row.summary ?? undefined,
   parts: [],
+  // An API without totalParts still knows the published count, which is a
+  // truer floor than 0.
+  partCount: row.totalParts ?? row.totalPublishedParts ?? 0,
+  publishedPartCount: row.totalPublishedParts ?? 0,
   status: row.status,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
@@ -180,6 +186,8 @@ export async function fetchJourneyDetail(journeyId: string): Promise<Journey> {
   return {
     ...toJourney(response.data.journey),
     parts: partsWithPreviews,
+    partCount: parts.filter((part) => part.status !== "archived").length,
+    publishedPartCount: parts.filter((part) => part.status === "published").length,
   };
 }
 

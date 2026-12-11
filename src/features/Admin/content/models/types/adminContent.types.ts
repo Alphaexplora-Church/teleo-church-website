@@ -59,7 +59,11 @@ export interface Journey {
   /** Optional short teaser shown in listings; falls back to a trimmed description if omitted. */
   summary?: string;
   thumbnailUrl?: string | null;
+  /** Only filled by the detail call; list rows carry the counts below instead. */
   parts: JourneyPart[];
+  /** Parts that are not archived (draft + published). */
+  partCount: number;
+  publishedPartCount: number;
   status: JourneyStatus;
   createdAt: string;
   updatedAt: string;
